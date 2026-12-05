@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBERSTAR 3D: Survival Protocol</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.min.js"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud-top" class="panel">
+  <div id="sol-display">SOL 1 / 30</div>
+  <div id="storm-track"><div id="storm-bar"></div></div>
+  <div id="storm-display">STORM IN 30 SOLS</div>
+  <div id="mode-display"></div>
+</div>
+
+<div id="ship-panel" class="panel">
+  <div class="panel-title">EMBERSTAR</div>
+  <div class="bar-row"><span class="bar-label">HULL</span><div class="bar-track"><div id="bar-hull" class="bar-fill"></div></div><span id="val-hull" class="bar-val">55/55</span></div>
+  <div class="bar-row"><span class="bar-label">SHIELD</span><div class="bar-track"><div id="bar-shield" class="bar-fill"></div></div><span id="val-shield" class="bar-val">OFFLINE</span></div>
+  <div class="bar-row"><span class="bar-label">OXYGEN</span><div class="bar-track"><div id="bar-oxygen" class="bar-fill"></div></div><span id="val-oxygen" class="bar-val">100/100</span></div>
+  <div class="bar-row"><span class="bar-label">FUEL</span><div class="bar-track"><div id="bar-fuel" class="bar-fill"></div></div><span id="val-fuel" class="bar-val">34/100</span></div>
+  <div class="bar-row" id="suit-row"><span class="bar-label">SUIT</span><div class="bar-track"><div id="bar-suit" class="bar-fill"></div></div><span id="val-suit" class="bar-val">100/100</span></div>
+</div>
+
+<div id="res-panel" class="panel">
+  <div class="res-grid">
+    <div class="res-chip chip-fuel"><span class="res-name">FUEL CRYSTAL</span><span id="res-fuel" class="res-num">2</span></div>
+    <div class="res-chip chip-alloy"><span class="res-name">ALLOY</span><span id="res-alloy" class="res-num">3</span></div>
+    <div class="res-chip chip-bio"><span class="res-name">BIO-MATTER</span><span id="res-bio" class="res-num">2</span></div>
+    <div class="res-chip chip-tech"><span class="res-name">TECH CORE</span><span id="res-tech" class="res-num">0</span></div>
+  </div>
+  <div class="level-row">
+    <span id="level-display">LV 1</span>
+    <div class="bar-track xp-track"><div id="xp-bar" class="bar-fill"></div></div>
+    <span id="xp-text">0 XP</span>
+  </div>
+  <div id="skills-display">SURV 0 · ENG 0 · CBT 0</div>
+  <div id="skill-points"></div>
+</div>
+
+<div id="log-panel" class="panel">
+  <div class="panel-title">DISCOVERY LOG</div>
+  <div id="log-list"></div>
+</div>
+
+<div id="quest-panel" class="panel">
+  <div id="quest-title">QUEST: Repair the Emberstar</div>
+  <div id="quest-desc">Repair 3 ship systems (0/3)</div>
+</div>
+
+<div id="prompt"></div>
+
+<div id="controls-line">W thrust · A/D turn · Space fire · F scan · T target · L land · G galaxy · B shipyard · drag orbit · wheel zoom</div>
+
+<div id="banner">
+  <div id="banner-main"></div>
+  <div id="banner-sub"></div>
+</div>
+
+<div id="galaxy-panel" class="panel">
+  <div class="panel-title">GALAXY CHART</div>
+  <div id="star-info"></div>
+  <button id="jump-btn">JUMP</button>
+  <div class="galaxy-hint">Click a star to plot the route · Enter jumps · G returns</div>
+</div>
+
+<div id="title-screen">
+  <div class="title-inner">
+    <div class="title-kicker">A SURVIVAL PROTOCOL IN DEEP SPACE</div>
+    <h1>EMBERSTAR <span>3D</span></h1>
+    <div class="title-sub">SURVIVAL PROTOCOL</div>
+    <div id="title-counts">109,228 catalogued stars · 772,971 charted planets</div>
+    <p class="title-story">Your ship is wrecked. A storm wall eats the galaxy in 30 sols.<br>
+    Explore, harvest, fight the guardians, rebuild — and light the Extraction Beacon.</p>
+    <div class="title-controls">
+      <div><b>W / A / S / D</b> fly &amp; walk</div>
+      <div><b>Space / click</b> fire</div>
+      <div><b>F</b> scan planet</div>
+      <div><b>L</b> land / lift off</div>
+      <div><b>E</b> harvest</div>
+      <div><b>G</b> galaxy chart</div>
+      <div><b>B</b> shipyard</div>
+      <div><b>Drag / wheel</b> orbit &amp; zoom</div>
+    </div>
+    <div class="title-buttons">
+      <button id="launch-btn">LAUNCH</button>
+      <button id="continue-btn">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<div id="shipyard">
+  <div class="yard-inner">
+    <div class="yard-head">
+      <div class="yard-title">SHIPYARD — EMBERSTAR CONSOLE</div>
+      <button id="yard-close">CLOSE [B]</button>
+    </div>
+    <div id="yard-res"></div>
+    <div id="yard-msg"></div>
+    <div class="yard-cols">
+      <div class="yard-col">
+        <div class="yard-col-title">SHIP SYSTEMS — REPAIR</div>
+        <div id="sys-list"></div>
+        <div class="yard-row refine-row">
+          <div class="yard-main"><div class="yard-name">Fuel refinery</div><div class="yard-desc">1 Fuel Crystal → 15 fuel</div></div>
+          <button class="yard-btn" id="refine-btn">REFINE</button>
+        </div>
+      </div>
+      <div class="yard-col">
+        <div class="yard-col-title">MODULES — BUILD</div>
+        <div id="mod-list"></div>
+        <div class="yard-col-title">SKILLS</div>
+        <div id="skill-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="end-screen">
+  <div class="title-inner">
+    <h1 id="end-title">EXTRACTION COMPLETE</h1>
+    <p id="end-reason"></p>
+    <div id="end-stats"></div>
+    <button id="restart-btn">FLY AGAIN [R]</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
